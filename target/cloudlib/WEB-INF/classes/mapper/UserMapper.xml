@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.csu.mapper.UserMapper">
+
+    <resultMap id="UserResultMap" type="org.csu.pojo.User">
+        <id column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_password" property="userPassword"/>
+        <result column="user_email" property="userEmail"/>
+        <result column="user_role" property="userRole"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="org.csu.pojo.User" useGeneratedKeys="true" keyProperty="userId">
+        INSERT INTO user (user_name, user_password, user_email, user_role)
+        VALUES (#{userName}, #{userPassword}, #{userEmail}, #{userRole})
+    </insert>
+
+    <select id="selectByEmail" parameterType="string" resultMap="UserResultMap">
+        SELECT * FROM user WHERE user_email = #{email}
+    </select>
+
+    <select id="selectByEmailAndPassword" resultMap="UserResultMap">
+        SELECT * FROM user
+        WHERE user_email = #{email} AND user_password = #{password}
+    </select>
+
+    <update id="update" parameterType="org.csu.pojo.User">
+        UPDATE user
+        SET user_name = #{userName}, user_email = #{userEmail}, user_role = #{userRole}
+        WHERE user_id = #{userId}
+    </update>
+
+    <select id="selectById" parameterType="int" resultMap="UserResultMap">
+        SELECT * FROM user WHERE user_id = #{userId}
+    </select>
+
+    <update id="updatePassword">
+        UPDATE user SET user_password = #{password} WHERE user_id = #{userId}
+    </update>
+
+    <select id="countByEmail" parameterType="string" resultType="int">
+        SELECT COUNT(*) FROM user WHERE user_email = #{email}
+    </select>
+
+    <!-- 获取所有用户 -->
+    <select id="selectAllUsers" resultType="org.csu.pojo.User">
+        SELECT * FROM user ORDER BY user_id ASC
+    </select>
+
+    <!-- 更新用户角色 -->
+    <update id="updateUserRole">
+        UPDATE user
+        SET user_role = #{role},
+            update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 删除用户 -->
+    <delete id="delete">
+        DELETE FROM user WHERE user_id = #{userId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.csu.mapper.ReportMapper">
+
+    <select id="selectBookReportData" resultType="java.util.Map">
+        SELECT
+            book_press as press,
+            COUNT(*) as count,
+            AVG(book_price) as avgPrice
+        FROM book
+        GROUP BY book_press
+    </select>
+
+    <select id="selectBorrowReportData" resultType="java.util.Map">
+        SELECT
+            DATE(record_borrowtime) as borrowDate,
+            COUNT(*) as borrowCount
+        FROM record
+        WHERE record_borrowtime BETWEEN #{startDate} AND #{endDate}
+        GROUP BY DATE(record_borrowtime)
+        ORDER BY borrowDate
+    </select>
+
+    <select id="selectUserReportData" resultType="java.util.Map">
+        SELECT
+            user_role as role,
+            COUNT(*) as count
+        FROM user
+        WHERE user_status = '0'
+        GROUP BY user_role
+    </select>
+
+    <select id="selectBorrowTrendData" resultType="java.util.Map">
+        SELECT
+            DATE(record_borrowtime) as date,
+            COUNT(*) as count
+        FROM record
+        WHERE record_borrowtime >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        GROUP BY DATE(record_borrowtime)
+        ORDER BY date
+    </select>
+
+</mapper>

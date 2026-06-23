@@ -1,0 +1,97 @@
+-- 创建数据库
+CREATE DATABASE IF NOT EXISTS `cloudlib` 
+DEFAULT CHARACTER SET utf8mb4 
+DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE `cloudlib`;
+
+-- 用户表
+CREATE TABLE `user` (
+  `user_id` INT(11) NOT NULL AUTO_INCREMENT COMMENT '用户ID',
+  `user_name` VARCHAR(32) NOT NULL COMMENT '用户名',
+  `user_password` VARCHAR(64) NOT NULL COMMENT '密码(MD5加密)',
+  `user_email` VARCHAR(64) NOT NULL COMMENT '邮箱',
+  `user_role` VARCHAR(10) NOT NULL DEFAULT 'USER' COMMENT '角色: ADMIN/USER',
+  `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `uk_user_email` (`user_email`),
+  KEY `idx_user_role` (`user_role`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
+
+-- 图书表
+CREATE TABLE `book` (
+  `book_id` INT(11) NOT NULL AUTO_INCREMENT COMMENT '图书ID',
+  `book_name` VARCHAR(128) NOT NULL COMMENT '图书名称',
+  `book_isbn` VARCHAR(20) NOT NULL COMMENT 'ISBN编号',
+  `book_press` VARCHAR(64) DEFAULT NULL COMMENT '出版社',
+  `book_author` VARCHAR(64) DEFAULT NULL COMMENT '作者',
+  `book_pagination` INT(5) DEFAULT NULL COMMENT '页数',
+  `book_price` DECIMAL(10,2) DEFAULT NULL COMMENT '价格',
+  `book_uploadtime` DATETIME DEFAULT NULL COMMENT '上架时间',
+  `book_status` ENUM('0','1','2','3') NOT NULL DEFAULT '0' COMMENT '状态: 0-可借阅,1-已借阅,2-归还中,3-已下架',
+  `book_borrow_count` INT(11) DEFAULT 0 COMMENT '借阅次数（统计用）',
+  `user_id` INT(11) DEFAULT NULL COMMENT '当前借阅人ID',
+  `book_borrowtime` DATETIME DEFAULT NULL COMMENT '借阅时间',
+  `book_returntime` DATETIME DEFAULT NULL COMMENT '预计归还时间',
+  `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`book_id`),
+  UNIQUE KEY `uk_book_isbn` (`book_isbn`),
+  KEY `idx_book_status` (`book_status`),
+  KEY `fk_book_user` (`user_id`),
+  CONSTRAINT `fk_book_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='图书表';
+
+-- 借阅记录表
+CREATE TABLE `record` (
+  `record_id` INT(11) NOT NULL AUTO_INCREMENT COMMENT '记录ID',
+  `record_bookname` VARCHAR(128) NOT NULL COMMENT '图书名称(快照)',
+  `record_bookisbn` VARCHAR(20) NOT NULL COMMENT 'ISBN编号(快照)',
+  `record_borrower` VARCHAR(32) NOT NULL COMMENT '借阅人姓名(快照)',
+  `record_borrowtime` DATETIME NOT NULL COMMENT '借阅时间',
+  `record_remandtime` DATETIME DEFAULT NULL COMMENT '实际归还时间',
+  `is_late` TINYINT(1) DEFAULT 0 COMMENT '是否逾期：0-未逾期，1-逾期',
+  `user_id` INT(11) DEFAULT NULL COMMENT '借阅人ID',
+  `book_id` INT(11) DEFAULT NULL COMMENT '图书ID',
+  `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`record_id`),
+  KEY `idx_record_borrower` (`record_borrower`),
+  KEY `idx_record_borrowtime` (`record_borrowtime`),
+  KEY `fk_record_user` (`user_id`),
+  KEY `fk_record_book` (`book_id`),
+  KEY `idx_is_late` (`is_late`),  -- 添加逾期索引
+  CONSTRAINT `fk_record_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_record_book` FOREIGN KEY (`book_id`) REFERENCES `book` (`book_id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='借阅记录表';
+
+-- 插入测试数据（管理员账号）
+INSERT INTO `user` (`user_name`, `user_password`, `user_email`, `user_role`) VALUES
+('管理员', 'e10adc3949ba59abbe56e057f20f883e', 'admin@cloudlib.com', 'ADMIN'),
+('普通用户', 'e10adc3949ba59abbe56e057f20f883e', 'user@cloudlib.com', 'USER');
+
+-- 插入测试图书数据
+INSERT INTO `book` (`book_name`, `book_isbn`, `book_press`, `book_author`, `book_pagination`, `book_price`, `book_uploadtime`, `book_status`) VALUES
+('Java编程思想', '9787111213826', '机械工业出版社', 'Bruce Eckel', 880, 108.00, '2025-01-01 10:00:00', '0'),
+('Spring实战', '9787115482434', '人民邮电出版社', 'Craig Walls', 496, 89.00, '2025-02-01 10:00:00', '0'),
+('MySQL必知必会', '9787115191120', '人民邮电出版社', 'Ben Forta', 288, 49.00, '2025-03-01 10:00:00', '0'),
+('设计模式', '9787111503725', '机械工业出版社', 'Erich Gamma', 256, 79.00, '2025-04-01 10:00:00', '0'),
+('重构', '9787115474873', '人民邮电出版社', 'Martin Fowler', 424, 99.00, '2025-05-01 10:00:00', '0'),
+('算法导论', '9787111407016', '机械工业出版社', 'Thomas H.Cormen', 780, 128.00, '2025-06-01 10:00:00', '0'),
+('计算机组成原理', '9787040505953', '高等教育出版社', '唐朔飞', 408, 59.00, '2025-07-01 10:00:00', '0'),
+('操作系统概念', '9787111451064', '机械工业出版社', 'Abraham Silberschatz', 908, 138.00, '2025-08-01 10:00:00', '0');
+
+-- 查看表结构
+DESCRIBE `user`;
+DESCRIBE `book`;
+DESCRIBE `record`;
+
+-- 查看表信息
+SHOW CREATE TABLE `user`;
+SHOW CREATE TABLE `book`;
+SHOW CREATE TABLE `record`;
+
+-- 查看表索引
+SHOW INDEX FROM `user`;
+SHOW INDEX FROM `book`;
+SHOW INDEX FROM `record`;
